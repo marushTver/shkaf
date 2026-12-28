@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Пулька"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><title>Пулька</title>
+<style>body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#f3b9b0;color:#2b2433;font:18px/1.45 system-ui,sans-serif;text-align:center}main{padding:24px;max-width:340px}img{width:120px;border-radius:26px}input,button{font:inherit;width:100%;box-sizing:border-box;min-height:50px;border-radius:10px;border:1.5px solid #2b2433;padding:8px 14px;margin-top:10px}button{background:#b3203f;color:#fff;border:0;font-weight:600}[hidden]{display:none}</style></head>
+<body><main><img src="icon.png" alt=""><p id="t" role="status">Открываю шкаф…</p><form id="f" hidden><input id="i" aria-label="Ссылка или ключ" placeholder="Вставь сюда ссылку" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Открыть</button></form><button id="again" hidden>Попробовать ещё раз</button></main>
+<script>(()=>{const $=i=>document.getElementById(i),ЗАП='pulka-klyuch',чит=()=>{try{return localStorage.getItem(ЗАП)}catch{return null}},найти=s=>(String(s||'').match(/[0-9a-f]{64}/i)||[''])[0].toLowerCase();
+const спросить=т=>{$('t').textContent=т;$('f').hidden=false};
+async function открыть(k){$('f').hidden=true;$('again').hidden=true;$('t').textContent='Открываю шкаф…';let б;
+ try{const r=await fetch('data.bin');if(!r.ok)throw 0;б=new Uint8Array(await r.arrayBuffer())}catch{$('t').textContent='Не удалось загрузить. Проверь интернет: он нужен только в первый раз.';$('again').hidden=false;return}
+ let h;try{const ключ=await crypto.subtle.importKey('raw',Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);h=await crypto.subtle.decrypt({name:'AES-GCM',iv:б.subarray(0,12)},ключ,б.subarray(12))}catch{return спросить('Ключ не подошёл. Открой ссылку целиком или вставь её сюда.')}
+ let т;try{т=await new Response(new Blob([h]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch{$('t').textContent='Нужна iOS 16.4 или новее: обнови айфон и открой снова.';return}
+ try{localStorage.setItem(ЗАП,k)}catch{}
+ history.replaceState(null,'','#k='+k);navigator.storage?.persist?.();
+ document.open();document.write(т);document.close()}
+$('f').onsubmit=e=>{e.preventDefault();const k=найти($('i').value);k?открыть(k):спросить('В этой строке нет ключа. Скопируй ссылку целиком.')};
+$('again').onclick=()=>location.reload();
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+const k=найти(location.hash)||чит();k?открыть(k):спросить('Чтобы открыть, вставь секретную ссылку.')})()</script></body></html>
