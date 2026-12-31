@@ -12,5 +12,6 @@ async function открыть(k){$('f').hidden=true;$('again').hidden=true;$('t'
  document.open();document.write(т);document.close()}
 $('f').onsubmit=e=>{e.preventDefault();const k=найти($('i').value);k?открыть(k):спросить('В этой строке нет ключа. Скопируй ссылку целиком.')};
 $('again').onclick=()=>location.reload();
+window.pulkaBylo=!!navigator.serviceWorker?.controller;window.pulkaSmena=0;navigator.serviceWorker?.addEventListener('controllerchange',()=>window.pulkaSmena=1);
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 const k=найти(location.hash)||чит();k?открыть(k):спросить('Чтобы открыть, вставь секретную ссылку.')})()</script></body></html>
